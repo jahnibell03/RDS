@@ -1,3 +1,7 @@
+# Description: EC2 template updated to include a secondary EBS volume for persistent data storage
+# Revision: 1.1
+# Date: 2026-02-05
+
 AWSTemplateFormatVersion: "2010-09-09"
 Description: Amazon Elastic Compute Cloud (EC2) Template
 
@@ -15,3 +19,10 @@ Resources:
       NetworkInterfaces:
         - DeviceIndex: 0
           AssociatePublicIpAddress: true
+
+      BlockDeviceMappings:
+        - DeviceName: /dev/sdm
+          Ebs:
+            VolumeType: gp2
+            VolumeSize: 20
+            DeleteOnTermination: false
