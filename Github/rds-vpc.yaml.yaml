@@ -1,0 +1,51 @@
+# Description: Added Amazon RDS MySQL DBInstance resource to existing VPC template
+# Revision: 1.0
+# Date: 02/24/2026
+
+AWSTemplateFormatVersion: "2010-09-09"
+Description: EC2 and RDS Deployment Template
+
+Parameters:
+  LatestAmiId:
+    Type: "AWS::SSM::Parameter::Value<AWS::EC2::Image::Id>"
+    Default: "/aws/service/ami-amazon-linux-latest/amzn2-ami-hvm-x86_64-gp2"
+
+Resources:
+
+  InstanceSecurityGroup:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupDescription: Enable SSH and MySQL access
+      VpcId: vpc-xxxxxxxx
+      SecurityGroupIngress:
+        - IpProtocol: tcp
+          FromPort: 22
+          ToPort: 22
+          CidrIp: 0.0.0.0/0
+        - IpProtocol: tcp
+          FromPort: 3306
+          ToPort: 3306
+          CidrIp: 0.0.0.0/0
+
+  Ec2Instance:
+    Type: AWS::EC2::Instance
+    Properties:
+      ImageId: !Ref LatestAmiId
+      InstanceType: t2.micro
+      SecurityGroupIds:
+        - !Ref InstanceSecurityGroup
+
+  RdsInstance:
+    Type: AWS::RDS::DBInstance
+    Properties:
+      AllocatedStorage: 20
+      DBInstanceClass: db.t3.micro
+      DBInstanceIdentifier: playground-db
+      Engine: mysql
+      MasterUsername: Admin
+      MasterUserPassword: CloudAcademy123!
+      VPCSecurityGroups:
+        - !Ref InstanceSecurityGroup
+      PubliclyAccessible: true
+      BackupRetentionPeriod: 0
+      MultiAZ: false
